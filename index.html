@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Birthday Wish Factory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@400;600;800&family=Sacramento&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #0ea5e9;
+            --bg: #f0f9ff;
+            --text: #0f172a;
+            --label: #94a3b8;
+        }
+
+        /* THEME: SYNTHWAVE */
+        body.theme-synthwave {
+            --primary: #ff00ff;
+            --secondary: #00ffff;
+            --bg: #050505;
+            --text: #fff;
+            --label: #ff00ff;
+            background-color: var(--bg);
+            background-image: 
+                linear-gradient(rgba(255, 0, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        body.theme-synthwave .paper-card {
+            background: #1a1a2e;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            color: var(--secondary);
+        }
+        body.theme-synthwave .handwritten { font-family: 'Orbitron', sans-serif; text-shadow: 0 0 10px var(--primary); }
+        body.theme-synthwave .fancy-title { font-family: 'Orbitron', sans-serif; text-transform: uppercase; }
+
+        /* THEME: MINIMALIST */
+        body.theme-minimalist {
+            --primary: #000;
+            --secondary: #666;
+            --bg: #ffffff;
+            --text: #000;
+            --label: #000;
+            background-image: none;
+        }
+        body.theme-minimalist .paper-card {
+            border: 1px solid #eee;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        body.theme-minimalist .handwritten { font-family: 'Playfair Display', serif; font-style: italic; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: all 0.5s ease;
+        }
+
+        .fancy-title {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: -0.02em;
+        }
+        .handwritten {
+            font-family: 'Sacramento', cursive;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, var(--primary), var(--secondary), #67e8f9, var(--primary));
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientFlow 8s linear infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(186, 230, 253, 0.3);
+            box-shadow: 0 20px 50px -12px rgba(14, 165, 233, 0.1);
+        }
+        
+        body.theme-synthwave .glass-panel {
+            background: rgba(10, 10, 20, 0.8);
+            border-color: var(--primary);
+        }
+
+        .paper-card {
+            background: #fff;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .blob {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: float 20s infinite alternate;
+        }
+
+        .field-label {
+            color: var(--label);
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+
+        @keyframes float {
+            from { transform: translate(-10%, -10%) rotate(0deg); }
+            to { transform: translate(10%, 10%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-12 px-4 md:px-8 theme-default">
+
+    <div class="blob" style="top: -100px; left: -100px;"></div>
+
+    <header class="max-w-4xl mx-auto text-center mb-16 relative">
+        <div class="inline-block mb-4 px-6 py-1 rounded-full border border-blue-100 bg-blue-50 text-blue-500 text-xs font-extrabold uppercase tracking-widest">
+            The Multi-Verse Factory
+        </div>
+        <h1 class="fancy-title text-6xl md:text-7xl font-bold mb-4 italic">
+            The <span class="gradient-text">Wish Factory</span>
+        </h1>
+        <p class="text-slate-500 text-xl md:text-2xl font-light">
+            Crafting <span class="text-blue-900 font-semibold" id="dynamicSubtitle">bespoke sentiments</span> for any timeline.
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Input Console -->
+        <section class="lg:col-span-5 xl:col-span-4 sticky top-8">
+            <div class="glass-panel p-8 rounded-[2rem] overflow-hidden relative">
+                <h2 class="fancy-title text-2xl font-bold mb-6 flex items-center gap-2">
+                    <span class="p-2 bg-blue-600 text-white rounded-lg">
+                        <i data-lucide="settings-2" class="w-5 h-5"></i>
+                    </span>
+                    Configuration
+                </h2>
+
+                <form id="birthdayForm" class="space-y-4">
+                    <div class="space-y-1 mb-6">
+                        <label class="field-label">Visual Universe</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" class="theme-btn py-2 rounded-xl text-[10px] font-bold border-2 border-blue-400 bg-blue-50" data-theme="default">Default</button>
+                            <button type="button" class="theme-btn py-2 rounded-xl text-[10px] font-bold border-2 border-blue-50 bg-white" data-theme="synthwave">Retro</button>
+                            <button type="button" class="theme-btn py-2 rounded-xl text-[10px] font-bold border-2 border-blue-50 bg-white" data-theme="minimalist">Minimal</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="field-label">Target Name</label>
+                            <input type="text" id="nameInput" placeholder="Name" required class="w-full px-4 py-3 rounded-2xl border-2 border-blue-50 bg-white/50 focus:border-blue-400 focus:ring-0" />
+                        </div>
+                        <div class="space-y-1">
+                            <label class="field-label">Level (Age)</label>
+                            <input type="number" id="ageInput" placeholder="Age" required class="w-full px-4 py-3 rounded-2xl border-2 border-blue-50 bg-white/50 focus:border-blue-400 focus:ring-0" />
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="field-label">Obsession / Hobby</label>
+                        <input type="text" id="hobbyInput" placeholder="e.g. Laser Tag" required class="w-full px-4 py-3 rounded-2xl border-2 border-blue-50 bg-white/50 focus:border-blue-400 focus:ring-0" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="field-label">Adjective</label>
+                            <input type="text" id="adjectiveInput" placeholder="Descriptor" required class="w-full px-4 py-3 rounded-2xl border-2 border-blue-50 bg-white/50 focus:border-blue-400 focus:ring-0" />
+                        </div>
+                        <div class="space-y-1">
+                            <label class="field-label">Random Nouns</label>
+                            <input type="text" id="pluralNounInput" placeholder="Plural Noun" required class="w-full px-4 py-3 rounded-2xl border-2 border-blue-50 bg-white/50 focus:border-blue-400 focus:ring-0" />
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="field-label">Communication Protocol</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" class="vibe-btn py-2 rounded-xl text-xs font-bold border-2 border-blue-400 bg-blue-50 text-blue-600 selected" data-value="funny">Funny</button>
+                            <button type="button" class="vibe-btn py-2 rounded-xl text-xs font-bold border-2 border-blue-100 bg-white text-slate-400" data-value="sarcastic">Snarky</button>
+                            <button type="button" class="vibe-btn py-2 rounded-xl text-xs font-bold border-2 border-blue-100 bg-white text-slate-400" data-value="sweet">Sweet</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 pt-4">
+                        <button type="submit" class="w-full py-5 bg-blue-900 text-white font-extrabold rounded-2xl shadow-xl hover:bg-blue-950 transition-all flex justify-center items-center gap-3 active:scale-95">
+                            <span>GENERATE & CELEBRATE</span>
+                            <i data-lucide="party-popper" class="w-5 h-5"></i>
+                        </button>
+                        <button type="button" id="luckyBtn" class="w-full py-3 bg-white border-2 border-blue-100 text-blue-500 font-bold rounded-2xl hover:bg-blue-50 transition-all flex justify-center items-center gap-2 italic">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            Feeling Chaos?
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Output Stack -->
+        <section class="lg:col-span-7 xl:col-span-8 relative min-h-[600px]">
+            <div id="loadingState" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/50 backdrop-blur-md rounded-[3rem]">
+                <div class="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+
+            <div id="cardsContainer" class="space-y-8">
+                <div id="emptyState" class="text-center py-32 opacity-20">
+                    <i data-lucide="mailbox" class="w-24 h-24 mx-auto mb-6"></i>
+                    <h3 class="fancy-title text-3xl font-bold">The Void Awaits</h3>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-full shadow-2xl transition-all duration-500 translate-y-32 opacity-0 flex items-center gap-3 z-50">
+        <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+        <span class="font-bold text-sm">Copied to your clipboard!</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const form = document.getElementById('birthdayForm');
+        const luckyBtn = document.getElementById('luckyBtn');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const themeBtns = document.querySelectorAll('.theme-btn');
+        const vibeBtns = document.querySelectorAll('.vibe-btn');
+        let currentVibe = 'funny';
+        let currentTheme = 'default';
+
+        const luckyBanks = {
+            names: ["Grand Vizier Dave", "Madam Mayor", "The Chosen One", "Lord Ham sandwich", "Old Greg", "The Real Slim Shady", "Your Majesty"],
+            hobbies: ["Aggressive Knitting", "Ghost Hunting", "Extreme Puddle Jumping", "Taxidermy of Fruit", "Speaking to Plants", "Competitive Staring"],
+            adjectives: ["magnificently unhinged", "questionably damp", "suspiciously agile", "vaguely neon", "extraordinarily mediocre", "feral"],
+            pluralNouns: ["disgruntled ducks", "haunted calculators", "sentient potatoes", "judgmental clouds", "rogue garden gnomes"]
+        };
+
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.dataset.theme;
+                document.body.className = `min-h-screen py-12 px-4 md:px-8 theme-${theme}`;
+                themeBtns.forEach(b => b.classList.remove('border-blue-400', 'bg-blue-50'));
+                btn.classList.add('border-blue-400', 'bg-blue-50');
+                currentTheme = theme;
+            });
+        });
+
+        vibeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                vibeBtns.forEach(b => b.classList.remove('bg-blue-50', 'border-blue-400', 'text-blue-600'));
+                btn.classList.add('bg-blue-50', 'border-blue-400', 'text-blue-600');
+                currentVibe = btn.dataset.value;
+            });
+        });
+
+        luckyBtn.addEventListener('click', () => {
+            const getRnd = arr => arr[Math.floor(Math.random() * arr.length)];
+            document.getElementById('nameInput').value = getRnd(luckyBanks.names);
+            document.getElementById('ageInput').value = Math.floor(Math.random() * 80) + 18;
+            document.getElementById('hobbyInput').value = getRnd(luckyBanks.hobbies);
+            document.getElementById('adjectiveInput').value = getRnd(luckyBanks.adjectives);
+            document.getElementById('pluralNounInput').value = getRnd(luckyBanks.pluralNouns);
+            const randomVibe = ['funny', 'sarcastic', 'sweet'][Math.floor(Math.random() * 3)];
+            document.querySelector(`.vibe-btn[data-value="${randomVibe}"]`).click();
+        });
+
+        const apiKey = ""; 
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                name: document.getElementById('nameInput').value,
+                age: document.getElementById('ageInput').value,
+                hobby: document.getElementById('hobbyInput').value,
+                adj: document.getElementById('adjectiveInput').value,
+                noun: document.getElementById('pluralNounInput').value
+            };
+
+            loadingState.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            const prompts = {
+                funny: `Write a hilarious birthday card for ${formData.name} (${formData.age}). Mention ${formData.hobby}, how they are ${formData.adj}, and reference ${formData.noun}.`,
+                sarcastic: `Write a snarky birthday card for ${formData.name} (${formData.age}). Mock their interest in ${formData.hobby}. Mention they are ${formData.adj} and reference ${formData.noun}.`,
+                sweet: `Write a lovely birthday card for ${formData.name} (${formData.age}). Mention ${formData.hobby}, how they are ${formData.adj}, and reference ${formData.noun} beautifully.`
+            };
+
+            try {
+                let text;
+                if (!apiKey) {
+                    // MOCK FALLBACK: Use this if no API key is provided so the user can see the app work
+                    await new Promise(r => setTimeout(r, 800)); // Simulate delay
+                    text = `Happy ${formData.age}th Birthday, ${formData.name}! May your day be as ${formData.adj} as a room full of ${formData.noun}, and may you finally master the art of ${formData.hobby}!`;
+                } else {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompts[currentVibe] }] }] })
+                    });
+                    const data = await response.json();
+                    text = data.candidates[0].content.parts[0].text.replace(/"/g, '');
+                }
+                
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: currentTheme === 'synthwave' ? ['#ff00ff', '#00ffff'] : ['#2563eb', '#0ea5e9']
+                });
+
+                createCard(text, formData.name);
+            } catch (err) {
+                console.error(err);
+                createCard("Oops! The Factory is jammed. (Check API Key)", formData.name);
+            } finally {
+                loadingState.classList.add('hidden');
+            }
+        });
+
+        function createCard(content, name) {
+            const cardWrap = document.createElement('div');
+            cardWrap.className = 'paper-card p-10 rounded-[2.5rem] relative overflow-hidden group shadow-xl';
+            
+            cardWrap.innerHTML = `
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="cake" class="w-6 h-6 text-blue-500"></i>
+                            <h3 class="handwritten text-3xl font-bold">${name}</h3>
+                        </div>
+                        <div class="flex gap-2">
+                             <button onclick="copyToClipboard(this)" class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                                <i data-lucide="copy" class="w-4 h-4 text-slate-400"></i>
+                            </button>
+                            <button onclick="this.closest('.paper-card').remove()" class="p-2 hover:bg-red-50 text-red-400 rounded-lg">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="py-4 text-center">
+                        <p class="handwritten text-3xl md:text-4xl text-slate-800 leading-snug card-message">${content}</p>
+                    </div>
+                    <div class="mt-8 flex justify-end">
+                         <p class="handwritten text-xl text-slate-400 italic">With love, You.</p>
+                    </div>
+                </div>
+            `;
+
+            cardsContainer.insertBefore(cardWrap, cardsContainer.firstChild);
+            lucide.createIcons();
+        }
+
+        function copyToClipboard(btn) {
+            const card = btn.closest('.paper-card');
+            const text = card.querySelector('.card-message').innerText;
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast();
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>
